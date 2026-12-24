@@ -22,6 +22,17 @@ based on how close your guess is:
 One image per day, seeded from the date — everyone gets the same puzzle. It
 resets at midnight local time.
 
+## ⚡ Lightning Round
+
+A practice mode for speed: 20 random images on one running clock. Press
+**Enter** to lock a guess and jump straight to the next image, with the actual
+value flashed back after each one. It never touches your daily result.
+
+The final **lightning score** is your average accuracy multiplied by a speed
+factor — par is 4 s per image (×1.0), ranging from ×1.3 at 1.6 s to ×0.5 at 8 s
+or slower, so rushing past your accuracy is not rewarded. Your best run is kept
+in the browser.
+
 ## Running locally
 
 The whole game is a single static file with no dependencies:

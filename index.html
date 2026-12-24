@@ -349,6 +349,143 @@
     }
     .score-table td:last-child { color: var(--accent); }
 
+    /* ── Lightning round ── */
+    .mode-btn {
+      width: 100%;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #2b2541, #1e2b3d);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .mode-btn:hover { border-color: var(--yellow); transform: translateY(-1px); }
+    .mode-btn:active { transform: translateY(0); }
+    .mode-btn .mb-sub {
+      display: block;
+      font-weight: 500;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .lightning-bar {
+      width: 100%;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .lb-q {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .lb-timer {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--yellow);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .lb-right { display: flex; align-items: center; gap: 10px; }
+    .lb-quit {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .lb-quit:hover { border-color: var(--red); color: var(--red); }
+
+    .qdots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; max-width: 268px; }
+    .qdot {
+      width: 9px; height: 9px;
+      border-radius: 2px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+    .qdot.cur { border-color: var(--yellow); background: var(--surface); }
+
+    #flash {
+      display: none;
+      min-height: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity 0.2s;
+      text-align: center;
+    }
+    #flash.active { display: block; }
+    #flash.show { opacity: 1; }
+
+    .cd-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(10,12,18,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: var(--yellow);
+      letter-spacing: 0.05em;
+    }
+    .cd-overlay.open { display: flex; }
+
+    #lightningSummary {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .lr-stats { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; }
+    .lr-stat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .lr-stat-val { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .lr-stat-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); }
+    .lr-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .lr-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #0a0f0c;
+    }
+    .lr-grid-cap {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: -6px;
+    }
+    .lr-best { font-size: 0.78rem; color: var(--text-dim); text-align: center; line-height: 1.6; }
+
     /* ── Footer ── */
     footer {
       margin-top: auto;
@@ -374,11 +511,25 @@
 </header>
 
 <main>
-  <p class="prompt">Estimate the percentage of the dish covered by cells.</p>
+  <p class="prompt" id="promptText">Estimate the percentage of the dish covered by cells.</p>
+
+  <div class="lightning-bar" id="lightningBar">
+    <div>
+      <div class="lb-q" id="lbQ">Q1 / 20</div>
+      <div class="qdots" id="qDots"></div>
+    </div>
+    <div class="lb-right">
+      <span class="lb-timer" id="lbTimer">0.0s</span>
+      <button class="lb-quit" id="lbQuit">Quit</button>
+    </div>
+  </div>
 
   <div class="canvas-wrap">
     <canvas id="cellCanvas" width="440" height="440"></canvas>
+    <div class="cd-overlay" id="cdOverlay">3</div>
   </div>
+
+  <div id="flash"></div>
 
   <div class="controls" id="controls">
     <div class="slider-area">
@@ -418,6 +569,46 @@
     </div>
     <div class="result-next">Next image in <span id="countdown">—</span></div>
   </div>
+
+  <div id="lightningSummary">
+    <div class="result-heading">⚡ Lightning Round — 20 images</div>
+    <div class="result-score-wrap">
+      <div class="result-score" id="lrScore">—</div>
+      <div class="result-score-label">lightning score</div>
+    </div>
+    <div class="result-verdict" id="lrVerdict">—</div>
+    <div class="lr-stats">
+      <div class="lr-stat">
+        <span class="lr-stat-val" id="lrTime" style="color:var(--yellow)">—</span>
+        <span class="lr-stat-lbl">Total time</span>
+      </div>
+      <div class="lr-stat">
+        <span class="lr-stat-val" id="lrPer" style="color:var(--accent2)">—</span>
+        <span class="lr-stat-lbl">Per image</span>
+      </div>
+      <div class="lr-stat">
+        <span class="lr-stat-val" id="lrErr" style="color:var(--accent)">—</span>
+        <span class="lr-stat-lbl">Avg error</span>
+      </div>
+      <div class="lr-stat">
+        <span class="lr-stat-val" id="lrAcc">—</span>
+        <span class="lr-stat-lbl">Accuracy</span>
+      </div>
+    </div>
+    <div class="lr-grid" id="lrGrid"></div>
+    <div class="lr-grid-cap">each square = one image, showing how many points you were off</div>
+    <div class="lr-best" id="lrBest"></div>
+    <div class="result-actions">
+      <button class="share-btn" id="lrAgainBtn">⚡ Play Again</button>
+      <button class="share-btn" id="lrCopyBtn">📋 Copy Result</button>
+      <button class="share-btn" id="lrBackBtn">← Daily</button>
+    </div>
+  </div>
+
+  <button class="mode-btn" id="lightningBtn">
+    ⚡ Lightning Round
+    <span class="mb-sub">20 images, one timer — how fast can you stay accurate?</span>
+  </button>
 </main>
 
 <footer>A new cell image every day &mdash; come back tomorrow!</footer>
@@ -448,6 +639,18 @@
       <tr><td>More than 30%</td><td>Keep practicing</td><td>< 40 pts</td></tr>
     </table>
     <p>One image per day. The image resets at midnight local time.</p>
+    <hr>
+    <p>
+      <strong>⚡ Lightning Round</strong> — 20 random images on one running clock.
+      Hit <strong>Enter</strong> (or Submit) to lock a guess and jump straight to the
+      next image; arrow keys nudge the slider. It is practice, not the daily puzzle,
+      so it never touches your daily result.
+    </p>
+    <p>
+      Your <strong>lightning score</strong> is your average accuracy multiplied by a
+      speed factor — par is 4&nbsp;s per image (×1.0), ranging from ×1.3 at 1.6&nbsp;s
+      to ×0.5 at 8&nbsp;s or slower. Rushing past your accuracy is not rewarded.
+    </p>
   </div>
 </div>
 
@@ -753,6 +956,7 @@ function showResult(guess, actual, score) {
 }
 
 document.getElementById('submitBtn').addEventListener('click', () => {
+  if (MODE === 'lightning') { lrSubmit(); return; }
   const guess = parseInt(slider.value, 10);
   const error = Math.abs(guess - TARGET);
   const score = Math.max(0, Math.round(100 - error * 2));
@@ -832,9 +1036,282 @@ document.getElementById('modalClose').addEventListener('click', () => overlay.cl
 overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
 
 // ─────────────────────────────────────────────
+//  ⚡ Lightning Round — 20 images against the clock
+// ─────────────────────────────────────────────
+const LR_TOTAL = 20;
+const LR_PAR_SEC = 4;          // par pace, worth a x1.0 speed multiplier
+const LR_BEST_KEY = 'confluency_lightning_best';
+
+let MODE = 'daily';
+let lr = null;
+
+const lrEls = {
+  bar:      document.getElementById('lightningBar'),
+  q:        document.getElementById('lbQ'),
+  dots:     document.getElementById('qDots'),
+  timer:    document.getElementById('lbTimer'),
+  quit:     document.getElementById('lbQuit'),
+  overlay:  document.getElementById('cdOverlay'),
+  flash:    document.getElementById('flash'),
+  summary:  document.getElementById('lightningSummary'),
+  startBtn: document.getElementById('lightningBtn'),
+  prompt:   document.getElementById('promptText'),
+  badge:    document.getElementById('dayBadge'),
+  controls: document.getElementById('controls'),
+  result:   document.getElementById('result'),
+  submit:   document.getElementById('submitBtn'),
+};
+
+function fmtSec(ms) {
+  const s = ms / 1000;
+  if (s < 60) return s.toFixed(1) + 's';
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+}
+
+function scoreColor(score) {
+  if (score >= 80) return 'var(--accent)';
+  if (score >= 50) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+// Build all 20 scenes up front so generation time never lands on the clock.
+function lrBuildQuestions() {
+  const qs = [];
+  for (let i = 0; i < LR_TOTAL; i++) {
+    const seed = (Math.random() * 0xffffffff) >>> 0;
+    const target = Math.round(mulberry32(seed ^ 0x9e3779b9)() * 90 + 5);
+    qs.push({ target, cells: generateCells(target, seed, BANK) });
+  }
+  return qs;
+}
+
+function lrBuildDots() {
+  lrEls.dots.innerHTML = '';
+  for (let i = 0; i < LR_TOTAL; i++) {
+    const d = document.createElement('span');
+    d.className = 'qdot';
+    lrEls.dots.appendChild(d);
+  }
+}
+
+function lrMarkDot(i, score) {
+  const dots = lrEls.dots.children;
+  if (dots[i]) {
+    dots[i].style.background = scoreColor(score);
+    dots[i].style.borderColor = scoreColor(score);
+    dots[i].classList.remove('cur');
+  }
+  if (dots[i + 1]) dots[i + 1].classList.add('cur');
+}
+
+function lrFlash(guess, actual, err, score) {
+  lrEls.flash.textContent = `${guess}% → actual ${actual}%  (±${err}%)`;
+  lrEls.flash.style.color = scoreColor(score);
+  lrEls.flash.classList.add('show');
+}
+
+function lrTick() {
+  if (!lr || lr.done) return;
+  lrEls.timer.textContent = fmtSec(performance.now() - lr.startMs);
+  lr.rafId = requestAnimationFrame(lrTick);
+}
+
+function lrShowQuestion() {
+  const q = lr.qs[lr.i];
+  drawScene(q.cells, BANK);
+  slider.value = 50;
+  guessValEl.textContent = '50%';
+  lrEls.q.textContent = `Q${lr.i + 1} / ${LR_TOTAL}`;
+  if (lr.i === 0) lrEls.dots.children[0].classList.add('cur');
+  slider.focus();
+}
+
+function lrSubmit() {
+  if (!lr || lr.done || !lr.armed) return;
+  const guess = parseInt(slider.value, 10);
+  const q = lr.qs[lr.i];
+  const err = Math.abs(guess - q.target);
+  const score = Math.max(0, Math.round(100 - err * 2));
+
+  lr.answers.push({ guess, actual: q.target, err, score });
+  lrMarkDot(lr.i, score);
+  lrFlash(guess, q.target, err, score);
+
+  lr.i++;
+  if (lr.i >= LR_TOTAL) lrFinish();
+  else lrShowQuestion();
+}
+
+function lrFinish() {
+  lr.done = true;
+  lr.armed = false;
+  const totalMs = performance.now() - lr.startMs;
+  if (lr.rafId) cancelAnimationFrame(lr.rafId);
+  lrEls.timer.textContent = fmtSec(totalMs);
+
+  const n = lr.answers.length;
+  const avgScore = lr.answers.reduce((a, x) => a + x.score, 0) / n;
+  const avgErr = lr.answers.reduce((a, x) => a + x.err, 0) / n;
+  const avgSec = totalMs / 1000 / n;
+  const mult = Math.min(1.3, Math.max(0.5, 1.5 - avgSec / 8));
+  const lightning = Math.round(avgScore * mult);
+
+  document.getElementById('lrScore').textContent = lightning;
+  document.getElementById('lrScore').style.color = scoreColor(Math.min(100, lightning));
+  document.getElementById('lrTime').textContent = fmtSec(totalMs);
+  document.getElementById('lrPer').textContent = avgSec.toFixed(1) + 's';
+  document.getElementById('lrErr').textContent = '±' + avgErr.toFixed(1) + '%';
+  document.getElementById('lrAcc').textContent = Math.round(avgScore);
+  document.getElementById('lrAcc').style.color = scoreColor(avgScore);
+
+  const v = document.getElementById('lrVerdict');
+  const verdict =
+    lightning >= 100 ? 'Fast and sharp ⚡'
+    : lightning >= 80 ? 'Solid run 👍'
+    : lightning >= 55 ? 'Getting there 🙂'
+    : 'Slow down or speed up — find the balance 🔬';
+  v.textContent = `${verdict}  (×${mult.toFixed(2)} speed)`;
+  v.style.color = scoreColor(Math.min(100, lightning));
+
+  const grid = document.getElementById('lrGrid');
+  grid.innerHTML = '';
+  lr.answers.forEach((a, i) => {
+    const c = document.createElement('div');
+    c.className = 'lr-cell';
+    c.style.background = scoreColor(a.score);
+    c.textContent = a.err;
+    c.title = `Q${i + 1}: guessed ${a.guess}%, actual ${a.actual}% (±${a.err}%)`;
+    grid.appendChild(c);
+  });
+
+  // Personal best — highest lightning score
+  let best = null;
+  try { best = JSON.parse(localStorage.getItem(LR_BEST_KEY) || 'null'); } catch (_) {}
+  const run = { lightning, avgErr: +avgErr.toFixed(1), avgSec: +avgSec.toFixed(1),
+                totalMs: Math.round(totalMs), date: todayKey() };
+  const isBest = !best || lightning > best.lightning;
+  if (isBest) {
+    localStorage.setItem(LR_BEST_KEY, JSON.stringify(run));
+    document.getElementById('lrBest').textContent =
+      best ? `🏆 New personal best — beat ${best.lightning}` : '🏆 First run recorded as your personal best';
+  } else {
+    document.getElementById('lrBest').textContent =
+      `Personal best: ${best.lightning} — ±${best.avgErr}% at ${best.avgSec}s/image`;
+  }
+
+  lr.summaryText = [
+    `🔬 Confluency ⚡ Lightning`,
+    `${LR_TOTAL} images in ${fmtSec(totalMs)} (${avgSec.toFixed(1)}s each)`,
+    `Avg error ±${avgErr.toFixed(1)}% · Accuracy ${Math.round(avgScore)}/100`,
+    `Lightning score: ${lightning}`,
+  ].join('\n');
+
+  lrEls.controls.style.display = 'none';
+  lrEls.summary.style.display = 'flex';
+}
+
+function lrCountdownThenStart() {
+  const seq = ['3', '2', '1', 'GO'];
+  let k = 0;
+  lrEls.overlay.textContent = seq[0];
+  lrEls.overlay.classList.add('open');
+  lrEls.submit.disabled = true;
+  const id = setInterval(() => {
+    k++;
+    if (k < seq.length) {
+      lrEls.overlay.textContent = seq[k];
+      return;
+    }
+    clearInterval(id);
+    lrEls.overlay.classList.remove('open');
+    lrEls.submit.disabled = false;
+    if (!lr || MODE !== 'lightning') return;   // quit during countdown
+    lr.armed = true;
+    lr.startMs = performance.now();
+    lrTick();
+    slider.focus();
+  }, 650);
+  lr.countdownId = id;
+}
+
+function startLightning() {
+  MODE = 'lightning';
+  lr = { i: 0, qs: lrBuildQuestions(), answers: [], startMs: 0,
+         rafId: null, countdownId: null, done: false, armed: false };
+
+  lrEls.result.style.display = 'none';
+  lrEls.summary.style.display = 'none';
+  lrEls.startBtn.style.display = 'none';
+  lrEls.controls.style.display = '';
+  lrEls.bar.style.display = 'flex';
+  lrEls.badge.style.display = 'none';
+  lrEls.timer.textContent = '0.0s';
+  lrEls.flash.classList.remove('show');
+  lrEls.flash.classList.add('active');
+  lrEls.prompt.textContent = 'Lightning Round — guess fast, Enter locks it in.';
+
+  lrBuildDots();
+  lrShowQuestion();
+  lrCountdownThenStart();
+}
+
+function exitLightning() {
+  if (lr) {
+    if (lr.rafId) cancelAnimationFrame(lr.rafId);
+    if (lr.countdownId) clearInterval(lr.countdownId);
+  }
+  lr = null;
+  MODE = 'daily';
+
+  lrEls.bar.style.display = 'none';
+  lrEls.summary.style.display = 'none';
+  lrEls.overlay.classList.remove('open');
+  lrEls.startBtn.style.display = '';
+  lrEls.badge.style.display = '';
+  lrEls.flash.classList.remove('show', 'active');
+  lrEls.flash.textContent = '';
+  lrEls.submit.disabled = false;
+  lrEls.prompt.textContent = 'Estimate the percentage of the dish covered by cells.';
+
+  drawScene(CELLS, BANK);
+
+  if (localStorage.getItem('confluency_' + todayKey())) {
+    lrEls.controls.style.display = 'none';
+    lrEls.result.style.display = 'flex';
+  } else {
+    lrEls.controls.style.display = '';
+    lrEls.result.style.display = 'none';
+    slider.value = 50;
+    guessValEl.textContent = '50%';
+  }
+}
+
+lrEls.startBtn.addEventListener('click', startLightning);
+lrEls.quit.addEventListener('click', exitLightning);
+document.getElementById('lrBackBtn').addEventListener('click', exitLightning);
+document.getElementById('lrAgainBtn').addEventListener('click', startLightning);
+
+document.getElementById('lrCopyBtn').addEventListener('click', () => {
+  const text = (lr && lr.summaryText) || '';
+  const btn = document.getElementById('lrCopyBtn');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = '📋 Copy Result'; }, 2000);
+  }).catch(() => { prompt('Copy result:', text); });
+});
+
+// Enter submits during a lightning run
+document.addEventListener('keydown', e => {
+  if (MODE !== 'lightning') return;
+  if (e.key === 'Enter') { e.preventDefault(); lrSubmit(); }
+  else if (e.key === 'Escape') exitLightning();
+});
+
+// ─────────────────────────────────────────────
 //  Reset button — clear today's guess
 // ─────────────────────────────────────────────
 document.getElementById('resetBtn').addEventListener('click', () => {
+  if (MODE === 'lightning') return;
   localStorage.removeItem('confluency_' + todayKey());
   document.getElementById('result').style.display = 'none';
   document.getElementById('controls').style.display = '';
